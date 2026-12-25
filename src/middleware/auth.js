@@ -4,7 +4,9 @@ import { HttpError } from '../lib/http.js';
 import { User } from '../models.js';
 
 const COOKIE = 'pg_session';
-const options = { httpOnly: true, sameSite: 'lax', secure: config.production, path: '/' };
+// In production the website and API are on different domains, so the cookie must be allowed cross-site.
+// requireAppHeader and the CORS list in app.js protect against forged requests.
+const options = { httpOnly: true, sameSite: config.production ? 'none' : 'lax', secure: config.production, path: '/' };
 
 export function startSession(res, user) {
   const token = jwt.sign({ sub: String(user._id), v: user.tokenVersion }, config.jwtSecret, { algorithm: 'HS256', expiresIn: `${config.sessionDays}d` });
